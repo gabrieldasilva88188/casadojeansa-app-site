@@ -41,7 +41,7 @@ Para atualizar o estoque a partir de uma planilha nova: `python3 tools/importar_
 ```
 index.html             página principal
 styles.css             visual (tema claro e escuro, layout de celular com navegação inferior)
-js/config.js           endereço do Supabase e chave pública
+js/config.js           endereço do Supabase e chave pública (gerado na Vercel pelas variáveis, ver "Mais de uma loja")
 js/supa.js             cliente leve do Supabase (login e banco), sem dependências
 js/app.js              telas e regras do sistema
 js/estoque.js          produtos da planilha (fonte da carga inicial)
@@ -54,6 +54,25 @@ tools/supabase_local.py     imitação local do Supabase para testar o site sem 
 docs/banco-de-dados.md diagrama e explicação do banco
 dist/prototipo.html    versão de demonstração antiga (dados de exemplo, sem banco)
 ```
+
+## Mais de uma loja (ex.: Shark)
+
+O mesmo código serve a mais de uma loja, cada uma com o seu banco no Supabase. Na publicação, a Vercel roda `node tools/gerar-config.js`, que escreve o `js/config.js` a partir das variáveis de ambiente do projeto:
+
+| Variável | O que é |
+|---|---|
+| `SUPABASE_URL` | endereço do projeto Supabase (`https://xxxx.supabase.co`) |
+| `SUPABASE_KEY` | chave **publicável** (`sb_publishable_...`); o script recusa qualquer outra |
+| `ESTOQUE_URL` | (só no site de pagamentos) endereço do Gerenciador de Estoque da mesma loja |
+
+Sem essas variáveis, o `js/config.js` do repositório fica como está (é o caso da loja original).
+
+| Loja | Estoque | Pagamentos | Supabase |
+|---|---|---|---|
+| Original | gerenciador-estoque-videos.vercel.app | casadojeansa-pagamento.vercel.app | `gerenciador-estoque-videos` |
+| Shark | casadojeansa-shark-estoque.vercel.app | casadojeansa-shark-pagamento.vercel.app | `casadojeansa-shark` |
+
+Um banco novo recebe as migrações de `supabase/migrations` dos dois repositórios (estoque primeiro). No Supabase novo, em **Authentication → URL Configuration**, coloque o endereço do estoque em **Site URL** e em **Redirect URLs**, para os links de confirmação e de "Esqueci minha senha" voltarem para o site certo. O primeiro admin master é definido com `supabase/definir_admins_fixos.sql` (no repositório do estoque), depois que a pessoa cria a conta pelo site.
 
 ## Banco de dados
 
