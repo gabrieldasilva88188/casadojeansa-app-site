@@ -1,6 +1,9 @@
 # Arquivos que não precisam ir para o site publicado
 supabase/
-tools/
+tools/importar_planilha.py
+tools/supabase_local.py
+tools/testar_banco.sh
+# tools/gerar-config.js vai junto: a Vercel roda ele para gerar js/config.js
 docs/
 dist/
 *.md
